@@ -1,0 +1,179 @@
+external_components:
+  - source:
+      type: local
+      path: ../../components
+    components: [mpi15k]
+
+esphome:
+  name: mpi15k-full-test
+
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+
+logger:
+  baud_rate: 0
+
+api:
+
+wifi:
+  ssid: test-network
+  password: test-password
+
+uart:
+  id: inverter_uart
+  baud_rate: 2400
+  tx_pin: GPIO17
+  rx_pin: GPIO16
+
+time:
+  - platform: sntp
+    id: inverter_time
+    timezone: Europe/Vienna
+
+mpi15k:
+  id: inverter
+  uart_id: inverter_uart
+  time_id: inverter_time
+
+sensor:
+  - platform: mpi15k
+    mpi15k_id: inverter
+    pv_voltage_1:
+      name: PV voltage 1
+    battery_voltage:
+      name: Battery voltage
+    component_max_temperature:
+      name: Component maximum temperature
+    solar_input_power_1:
+      name: PV power 1
+    ac_input_total_active_power:
+      name: AC input total active power
+    battery_maximum_charge_current:
+      name: Battery maximum charge current
+    battery_constant_charge_voltage:
+      name: Battery constant charge voltage
+    battery_floating_charge_voltage:
+      name: Battery floating charge voltage
+    battery_under_soc:
+      name: Battery under SOC
+    battery_under_back_soc:
+      name: Battery under back SOC
+    battery_weak_soc_hybrid:
+      name: Battery weak SOC hybrid
+    battery_weak_back_soc_hybrid:
+      name: Battery weak back SOC hybrid
+    battery_unknown_field_23:
+      name: Battery field 23
+    battery_stop_charger_current:
+      name: Battery stop charger current
+    battery_keep_charged_minutes:
+      name: Battery keep charged minutes
+    battery_recover_charge_voltage:
+      name: Battery recover charge voltage
+    battery_under_voltage:
+      name: Battery under voltage
+    battery_under_voltage_release:
+      name: Battery under voltage release
+    battery_weak_voltage_hybrid:
+      name: Battery weak voltage hybrid
+    battery_weak_voltage_release_hybrid:
+      name: Battery weak voltage release hybrid
+    ac_charger_keep_battery_voltage:
+      name: AC charger keep battery voltage
+    battery_temperature_compensation:
+      name: Battery temperature compensation
+    max_ac_charging_current:
+      name: Maximum AC charging current
+    battery_discharge_max_current_hybrid:
+      name: Battery max discharge current hybrid
+    generated_energy_total:
+      name: Generated energy total
+    generated_energy_today:
+      name: Generated energy today
+    generated_energy_month:
+      name: Generated energy month
+    generated_energy_year:
+      name: Generated energy year
+    generated_energy_last_completed_hour:
+      name: Generated energy last completed hour
+    maximum_feed_in_power:
+      name: Maximum feed-in power
+
+binary_sensor:
+  - platform: mpi15k
+    mpi15k_id: inverter
+    communication:
+      name: Communication
+    setting_changed:
+      name: Settings changed
+    ac_output_connected:
+      name: AC output connected
+    warning_over_temperature:
+      name: Overtemperature warning
+    ac_charger_keep_battery_voltage_enabled:
+      name: AC charger keep battery voltage
+    solar_charge_battery_enabled:
+      name: Solar charge battery
+    ac_charge_battery_enabled:
+      name: AC charge battery
+    feed_power_to_utility_enabled:
+      name: Feed power to utility
+    battery_discharge_to_loads_solar_normal_enabled:
+      name: Battery discharge loads solar normal
+    battery_discharge_to_loads_solar_loss_enabled:
+      name: Battery discharge loads solar loss
+    battery_discharge_to_grid_solar_normal_enabled:
+      name: Battery discharge grid solar normal
+    battery_discharge_to_grid_solar_loss_enabled:
+      name: Battery discharge grid solar loss
+
+text_sensor:
+  - platform: mpi15k
+    mpi15k_id: inverter
+    operating_mode:
+      name: Operating mode
+    battery_power_direction:
+      name: Battery power direction
+    battery_type:
+      name: Battery type
+    solar_energy_distribution_priority:
+      name: Solar distribution priority
+    inverter_datetime:
+      name: Inverter datetime
+    inverter_serial_number:
+      name: Inverter serial number
+    inverter_firmware_version:
+      name: Inverter firmware version
+    inverter_firmware_version_2:
+      name: Inverter firmware version 2
+    inverter_model:
+      name: Inverter model
+    inverter_model_code:
+      name: Inverter model code
+
+# Raw response text sensors are intentionally omitted here: they can be
+# temporarily enabled when troubleshooting frames; never enable in routine use.
+
+number:
+  - platform: mpi15k
+    mpi15k_id: inverter
+    maximum_charge_current:
+      name: Maximum charge current
+    maximum_ac_charge_current:
+      name: Maximum AC charge current
+    maximum_discharge_current:
+      name: Maximum discharge current
+
+select:
+  - platform: mpi15k
+    mpi15k_id: inverter
+    solar_energy_distribution_priority:
+      name: Solar energy distribution priority
+
+button:
+  - platform: mpi15k
+    mpi15k_id: inverter
+    sync_time:
+      name: Synchronize inverter time

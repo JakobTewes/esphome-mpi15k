@@ -1,0 +1,36 @@
+external_components:
+  - source:
+      type: local
+      path: ../../components
+    components: [mpi15k]
+
+esphome:
+  name: mpi15k-minimal-test
+
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+
+logger:
+  baud_rate: 0
+
+wifi:
+  ssid: test-network
+  password: test-password
+
+uart:
+  id: inverter_uart
+  baud_rate: 2400
+  tx_pin: GPIO17
+  rx_pin: GPIO16
+
+time:
+  - platform: sntp
+    id: inverter_time
+    timezone: Europe/Vienna
+
+mpi15k:
+  id: inverter
+  uart_id: inverter_uart
+  time_id: inverter_time

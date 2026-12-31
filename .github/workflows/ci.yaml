@@ -1,0 +1,62 @@
+name: ESPHome stable validation
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 6 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      - name: Resolve latest published ESPHome Stable
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(gh api repos/esphome/esphome/releases/latest --jq '.tag_name')
+          [[ "$version" =~ ^[0-9]{4}\.[0-9]{1,2}\.[0-9]+$ ]]
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Install ESPHome Stable and Python checks
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "esphome==${{ steps.release.outputs.version }}" pytest ruff
+
+      - name: Check Python, formatting, and schemas
+        run: |
+          python -m ruff check .
+          python -m ruff format --check .
+          python -m pytest -q
+
+      - name: Validate and compile ESP32 configurations
+        env:
+          ESPHOME_BIN: ${{ github.workspace }}/.venv/bin/esphome
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install "esphome==${{ steps.release.outputs.version }}"
+          ./scripts/validate-stable.sh
+
+      - name: Run C++ host tests against ESPHome Stable source
+        run: |
+          git clone --depth 1 --branch "${{ steps.release.outputs.version }}" \
+            https://github.com/esphome/esphome.git /tmp/esphome
+          mkdir -p /tmp/esphome/esphome/components /tmp/esphome/tests/components
+          ln -s "$GITHUB_WORKSPACE/components/mpi15k" \
+            /tmp/esphome/esphome/components/mpi15k
+          ln -s "$GITHUB_WORKSPACE/tests/components/mpi15k" \
+            /tmp/esphome/tests/components/mpi15k
+          cd /tmp/esphome
+          python -m pip install -e .
+          python script/cpp_unit_test.py mpi15k
