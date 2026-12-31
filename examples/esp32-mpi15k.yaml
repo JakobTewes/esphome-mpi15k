@@ -3,6 +3,12 @@
 # and keep credentials in ESPHome secrets.yaml. GPIO pins are board-specific.
 # The UART connection requires a correctly wired RS232-to-3.3 V TTL converter;
 # never connect an inverter RS232 signal directly to an ESP32 pin.
+#
+# An RJ45 inverter port is not Ethernet. A custom harness may carry both UART
+# and inverter-supplied power, allowing a self-powered ESP installation without
+# a separate USB/wall supply. This is hardware/revision-specific: verify the
+# exact pinout, supply voltage/current, grounding, and required regulator before
+# connecting anything. See the README hardware section for safety guidance.
 
 substitutions:
   device_name: mpi15k

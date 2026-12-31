@@ -75,6 +75,38 @@ mpi15k:
 Set `logger.baud_rate: 0` when UART0 would otherwise share the inverter line.
 GPIO assignment, grounding, and the level converter are hardware-specific.
 
+## Hardware, RJ45 connection, and power
+
+The inverter communication port may use an **RJ45 connector**, but it is not an
+Ethernet port. On the installation used to validate this component, one custom
+RJ45 harness carries the inverter UART connection and a supply from the
+inverter port to the ESP32 interface. This makes the ESP installation
+self-powered by the inverter: it needs no separate USB or wall power supply
+while the inverter port is energized.
+
+This is an installation pattern, **not a universal MPI 15KW pinout or power
+specification**. Connector wiring, available supply voltage/current, grounding,
+and signal levels can differ by inverter revision and accessory. Before copying
+it, consult the documentation for the exact inverter and measure the port with
+a multimeter.
+
+- Use a correctly designed harness, with strain relief and insulation; do not
+  treat the RJ45 socket as Ethernet or connect it to network equipment.
+- Feed the ESP32 only through a regulator/converter that accepts the measured
+  port supply and supplies the board's required voltage/current. Never assume
+  that the port is 3.3 V or 5 V.
+- Keep RS232 conversion separate from power regulation. The UART still requires
+  an appropriate **RS232-to-3.3 V TTL** level shifter; never wire an inverter
+  RS232 signal directly to an ESP32 pin.
+- Confirm ground/reference requirements for the particular interface and test
+  telemetry before enabling a writable entity.
+- A self-powered ESP remains dependent on the inverter being powered. Home
+  Assistant and Wi-Fi/network availability are separate requirements.
+
+If you have a confirmed pinout or a different safe wiring arrangement, please
+open a documentation contribution with the inverter model/revision and no
+private site details.
+
 ## Polling and response handling
 
 | Command group | Commands | Default interval | Notes |
