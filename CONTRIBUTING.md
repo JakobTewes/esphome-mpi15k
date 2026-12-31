@@ -1,6 +1,12 @@
 # Contributing
 
-Thanks for helping improve the MPI 15KW ESPHome external component.
+Thanks for helping improve the MPI 15KW ESPHome external component. All kinds
+of contributions are welcome: documentation corrections, compatibility reports,
+sanitized fixtures, tests, translations, reviews, and code. You do not need to
+be an ESPHome, C++, or power-electronics expert to take part.
+
+Please be kind and constructive; participation is governed by the
+[Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Scope and safety
 
@@ -15,6 +21,18 @@ setter as potentially consequential:
   procedure.
 - Never commit credentials, network addresses, Home Assistant storage, device
   logs, or personally identifying inverter serial numbers.
+
+## Ways to help
+
+- Report confirmed compatibility, including model and firmware versions without
+  serial numbers.
+- Improve installation, troubleshooting, and accessibility of documentation.
+- Share a **sanitized** fixture for an unimplemented read-only response.
+- Review pull requests or test a release on hardware you understand.
+- Propose code changes in a small, focused pull request.
+
+If you are unsure whether an idea is safe or in scope, open an issue first. We
+welcome questions and do not expect contributors to know everything in advance.
 
 ## Development
 
@@ -39,6 +57,19 @@ setter as potentially consequential:
 
 The GitHub Actions workflow is the authoritative portable reference for the
 exact CI setup.
+
+## Pull requests
+
+Please create a branch from `main`, make one focused change, and open a pull
+request. The CI check must pass before merge. Explain the user-facing effect,
+include tests or explain why none are needed, and use clear, respectful language.
+
+For a protocol or hardware change, identify the tested model/firmware and keep
+any fixtures sanitized. For a writable control, an ACK is never sufficient:
+provide an authoritative inverter readback strategy and a safe, reversible test
+procedure. Maintainers may ask for a smaller change, more evidence, or a
+separate issue; that is about safety and maintainability, not the value of your
+contribution.
 
 ## Compatibility reports
 

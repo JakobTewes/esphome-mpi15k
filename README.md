@@ -226,7 +226,10 @@ binary.
 
 ## Contributing and support
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for development and test guidance and
+Everyone is welcome to contribute: compatibility reports, documentation,
+sanitized fixtures, tests, reviews, and code are all valuable. See
+[CONTRIBUTING.md](CONTRIBUTING.md) for development and test guidance,
+[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) for community expectations, and
 [SECURITY.md](SECURITY.md) for responsible disclosure. For compatibility
 reports, include inverter model, firmware versions, ESPHome version, the YAML
 entity key, and a sanitized raw frame only when requested.

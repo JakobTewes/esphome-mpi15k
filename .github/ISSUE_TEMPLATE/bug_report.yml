@@ -1,0 +1,53 @@
+name: Bug or compatibility report
+description: Tell us about reproducible behavior on supported or similar PI17 hardware.
+title: "[Bug]: "
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for taking the time to help. Please do not include credentials,
+        API/OTA keys, private network addresses, serial numbers, or full production logs.
+        For potentially unsafe inverter behavior, follow SECURITY.md instead of opening
+        a public issue.
+  - type: input
+    id: component-version
+    attributes:
+      label: Component version/tag
+      placeholder: "v1.0.0"
+    validations:
+      required: true
+  - type: input
+    id: esphome-version
+    attributes:
+      label: ESPHome version
+      placeholder: "2026.12.3"
+    validations:
+      required: true
+  - type: input
+    id: hardware
+    attributes:
+      label: Inverter model and firmware
+      description: Omit serial numbers.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior and minimal reproduction
+      description: Include only relevant, sanitized YAML keys and steps.
+    validations:
+      required: true
+  - type: textarea
+    id: safety
+    attributes:
+      label: Safety impact
+      description: Does this involve a setter or unexpected inverter operation? Write “none known” if not applicable.
+    validations:
+      required: true

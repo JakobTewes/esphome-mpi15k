@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security or unsafe inverter behavior
+    url: https://github.com/JakobTewes/esphome-mpi15k/blob/main/SECURITY.md
+    about: Please report privately as described in SECURITY.md.
+  - name: Documentation and installation
+    url: https://github.com/JakobTewes/esphome-mpi15k#readme
+    about: Check the README and example configuration first.
