@@ -38,9 +38,9 @@ them.
 external_components:
   - source:
       type: git
-      url: https://github.com/<your-github-user>/esphome-mpi15k.git
+      url: https://github.com/JakobTewes/esphome-mpi15k.git
       # Production: pin an approved release tag.
-      ref: v1.0.0
+      ref: v1.0.1
     components: [mpi15k]
 ```
 

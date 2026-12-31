@@ -1,5 +1,23 @@
 # Changelog
 
+## v1.0.1 — 2026-12-31
+
+Documentation and community update; component code is unchanged.
+
+### Changed
+
+- Installation snippets now use the public GitHub repository URL.
+- Documented the validated custom RJ45 installation pattern that can carry UART
+  and inverter-supplied power to a suitably regulated ESP32 interface.
+- Added contributor guidance, a Code of Conduct, structured issue forms, and a
+  pull-request checklist.
+
+### Safety
+
+- The RJ45 pattern is not a universal pinout or supply specification. Users must
+  verify their inverter revision, port supply, grounding, regulator, and signal
+  levels before connecting hardware.
+
 ## v1.0.0 — 2026-12-31
 
 First public release of the ESPHome external component for MPP Solar MPI 15KW
