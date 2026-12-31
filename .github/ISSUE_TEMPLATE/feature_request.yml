@@ -1,0 +1,36 @@
+name: Feature or protocol support request
+description: Propose a useful, safe improvement or share evidence for another PI17 variant.
+title: "[Feature]: "
+labels: ["enhancement", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ideas, field observations, and documentation improvements are welcome.
+        Please do not include credentials, private addresses, serial numbers, or
+        unsafe command suggestions without explaining how they can be verified.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+      description: Describe the user need rather than only an implementation.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Hardware/protocol evidence
+      description: Model/firmware details and sanitized fixtures or documentation, if available. Omit serial numbers.
+  - type: textarea
+    id: safety
+    attributes:
+      label: Safety and readback considerations
+      description: Required for commands or controls. Explain authoritative readback and a safe rollback path; write “read-only” if applicable.
+    validations:
+      required: true
