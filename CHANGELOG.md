@@ -1,5 +1,21 @@
 # Changelog
 
+## v1.1.0 — 2027-01-02
+
+### Added
+
+- Optional read-only PIRI rated information and selected DI default values.
+  These entities were tested on an MPI 15KW PI17m058 inverter. DI reports
+  defaults, not current configuration.
+- Optional raw FLAG diagnostic with no interpretation of its 21 positions;
+  fixture-tested only, not yet verified as an entity on hardware.
+- Parser, schema/build and fixture tests for the new optional queries.
+
+### Known limits
+
+- EMINFO remains unavailable until a real-device fixture is captured; INGS and
+  BMS remain excluded. No new writable controls or automatic behavior are added.
+
 ## v1.0.1 — 2026-12-31
 
 Documentation and community update; component code is unchanged.

@@ -19,7 +19,7 @@ external_components:
       type: git
       url: https://github.com/JakobTewes/esphome-mpi15k.git
       # Production: pin an approved release tag.
-      ref: v1.0.1
+      ref: v1.1.0
     components: [mpi15k]
 
 esphome:
