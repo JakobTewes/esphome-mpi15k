@@ -40,7 +40,7 @@ external_components:
       type: git
       url: https://github.com/JakobTewes/esphome-mpi15k.git
       # Production: pin an approved release tag.
-      ref: v1.0.1
+      ref: v1.1.0
     components: [mpi15k]
 ```
 
@@ -161,12 +161,26 @@ particular installation.
 Optional diagnostic text-sensor keys are `last_gs_response`, `last_ps_response`,
 `last_mod_response`, `last_ws_response`, `last_hecs_response`,
 `last_bats_response`, `last_et_response`, `last_ed_response`,
-`last_em_response`, `last_ey_response`, and `last_t_response`.
+`last_em_response`, `last_ey_response`, `last_t_response`, and
+`last_flag_response`. FLAG is exposed only as an opt-in raw diagnostic response;
+its 21 fields are not assigned names. This entity is fixture-tested but has not
+been verified on hardware. Raw responses should not be enabled in normal profiles.
 
-The identity/configuration values above and `EH`/`GPMP` were implemented only
-from structurally valid frames captured on an MPI 15KW PI17m058 inverter.
-`PIRI`, `DI`, and `FLAG` also returned valid frames but remain intentionally
-unexposed until their configuration semantics and entity model are reviewed.
+### Rated information and default values
+
+PIRI and DI are optional read-only diagnostic entities, polled at the
+configuration interval only when configured. Mappings follow the PI17 reference
+and captured MPI 15KW PI17m058 payloads; other firmware variants may differ.
+DI values are **defaults**, not active settings; do not use them as BATS/HECS
+readback. Unknown PIRI extensions and ambiguous DI fields are not exposed.
+
+| Source | Sensor keys |
+|---|---|
+| PIRI | `rated_ac_input_voltage`, `rated_ac_input_frequency`, `rated_ac_input_current`, `rated_ac_output_voltage`, `rated_ac_output_current`, `rated_mppt_current_per_string`, `rated_battery_voltage`, `rated_mppt_tracker_count` |
+| PIRI text | `rated_machine_type`, `rated_topology`, `rated_parallel_output` |
+| DI | `default_feed_ac_high_voltage`, `default_feed_ac_low_voltage`, `default_feed_ac_high_frequency`, `default_feed_ac_low_frequency`, `default_mppt_high_voltage`, `default_mppt_low_voltage`, `default_solar_high_voltage`, `default_solar_low_voltage`, `default_solar_high_average_voltage`, `default_lcd_sleep_seconds`, `default_feed_power_wait_seconds` |
+| DI | `default_battery_maximum_charge_current`, `default_battery_constant_charge_voltage`, `default_battery_float_charge_voltage`, `default_battery_under_voltage`, `default_battery_under_back_voltage`, `default_battery_weak_voltage_hybrid`, `default_battery_weak_back_voltage_hybrid`, `default_battery_stop_charge_current`, `default_battery_recover_charge_voltage` |
+
 `EMINFO` was not captured, so it is not exposed. `INGS` and `BMS` remain
 excluded.
 

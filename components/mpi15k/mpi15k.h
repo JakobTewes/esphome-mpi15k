@@ -38,6 +38,9 @@ enum class CommandId : uint8_t {
   CMD_MD,
   CMD_DM,
   CMD_GPMP,
+  CMD_PIRI,
+  CMD_DI,
+  CMD_FLAG,
   CMD_DAT,
   CMD_MCHGC,
   CMD_MUCHGC,
@@ -202,6 +205,34 @@ public:
   MPI15K_SENSOR(generated_energy_year, EY)
   MPI15K_SENSOR(generated_energy_last_completed_hour, EH)
   MPI15K_SENSOR(maximum_feed_in_power, GPMP)
+  MPI15K_SENSOR(rated_ac_input_voltage, PIRI)
+  MPI15K_SENSOR(rated_ac_input_frequency, PIRI)
+  MPI15K_SENSOR(rated_ac_input_current, PIRI)
+  MPI15K_SENSOR(rated_ac_output_voltage, PIRI)
+  MPI15K_SENSOR(rated_ac_output_current, PIRI)
+  MPI15K_SENSOR(rated_mppt_current_per_string, PIRI)
+  MPI15K_SENSOR(rated_battery_voltage, PIRI)
+  MPI15K_SENSOR(rated_mppt_tracker_count, PIRI)
+  MPI15K_SENSOR(default_feed_ac_high_voltage, DI)
+  MPI15K_SENSOR(default_feed_ac_low_voltage, DI)
+  MPI15K_SENSOR(default_feed_ac_high_frequency, DI)
+  MPI15K_SENSOR(default_feed_ac_low_frequency, DI)
+  MPI15K_SENSOR(default_mppt_high_voltage, DI)
+  MPI15K_SENSOR(default_mppt_low_voltage, DI)
+  MPI15K_SENSOR(default_solar_high_voltage, DI)
+  MPI15K_SENSOR(default_solar_low_voltage, DI)
+  MPI15K_SENSOR(default_solar_high_average_voltage, DI)
+  MPI15K_SENSOR(default_lcd_sleep_seconds, DI)
+  MPI15K_SENSOR(default_battery_maximum_charge_current, DI)
+  MPI15K_SENSOR(default_battery_constant_charge_voltage, DI)
+  MPI15K_SENSOR(default_battery_float_charge_voltage, DI)
+  MPI15K_SENSOR(default_feed_power_wait_seconds, DI)
+  MPI15K_SENSOR(default_battery_under_voltage, DI)
+  MPI15K_SENSOR(default_battery_under_back_voltage, DI)
+  MPI15K_SENSOR(default_battery_weak_voltage_hybrid, DI)
+  MPI15K_SENSOR(default_battery_weak_back_voltage_hybrid, DI)
+  MPI15K_SENSOR(default_battery_stop_charge_current, DI)
+  MPI15K_SENSOR(default_battery_recover_charge_voltage, DI)
 
   MPI15K_BINARY_SENSOR(setting_changed, GS)
   MPI15K_BINARY_SENSOR(ac_output_connected, PS)
@@ -251,6 +282,10 @@ public:
   MPI15K_TEXT_SENSOR(inverter_firmware_version_2, VFW2)
   MPI15K_TEXT_SENSOR(inverter_model, MD)
   MPI15K_TEXT_SENSOR(inverter_model_code, DM)
+  MPI15K_TEXT_SENSOR(rated_machine_type, PIRI)
+  MPI15K_TEXT_SENSOR(rated_topology, PIRI)
+  MPI15K_TEXT_SENSOR(rated_parallel_output, PIRI)
+  MPI15K_TEXT_SENSOR(last_flag_response, FLAG)
   MPI15K_TEXT_SENSOR(operating_mode, MOD)
   MPI15K_TEXT_SENSOR(battery_power_direction, PS)
   MPI15K_TEXT_SENSOR(dc_ac_power_direction, PS)
@@ -304,6 +339,7 @@ protected:
   bool parse_hecs_(const std::string &frame);
   bool parse_energy_(CommandId command, const std::string &frame);
   bool parse_identity_(CommandId command, const std::string &frame);
+  bool parse_rated_defaults_(CommandId command, const std::string &frame);
   bool parse_time_(const std::string &frame);
   void invalidate_nonlive_command_(CommandId command);
   void invalidate_live_command_(CommandId command);

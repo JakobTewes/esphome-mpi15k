@@ -21,7 +21,13 @@ TYPES = (
     "inverter_model",
     "inverter_model_code",
 )
+DIAGNOSTIC_TYPES = (
+    "rated_machine_type",
+    "rated_topology",
+    "rated_parallel_output",
+)
 RAW_TYPES = (
+    "last_flag_response",
     "last_gs_response",
     "last_ps_response",
     "last_mod_response",
@@ -42,7 +48,7 @@ CONFIG_SCHEMA = MPI15K_COMPONENT_SCHEMA.extend(
             cv.Optional(key): text_sensor.text_sensor_schema(
                 entity_category=ENTITY_CATEGORY_DIAGNOSTIC
             )
-            for key in RAW_TYPES
+            for key in (*DIAGNOSTIC_TYPES, *RAW_TYPES)
         },
     }
 )
@@ -50,7 +56,7 @@ CONFIG_SCHEMA = MPI15K_COMPONENT_SCHEMA.extend(
 
 async def to_code(config):
     parent = await cg.get_variable(config["mpi15k_id"])
-    for key in (*TYPES, *RAW_TYPES):
+    for key in (*TYPES, *DIAGNOSTIC_TYPES, *RAW_TYPES):
         if key in config:
             value = await text_sensor.new_text_sensor(config[key])
             cg.add(getattr(parent, f"set_{key}")(value))

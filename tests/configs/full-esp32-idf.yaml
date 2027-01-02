@@ -100,6 +100,62 @@ sensor:
       name: Generated energy last completed hour
     maximum_feed_in_power:
       name: Maximum feed-in power
+    rated_ac_input_voltage:
+      name: Rated input voltage
+    rated_ac_input_frequency:
+      name: Rated input frequency
+    rated_ac_input_current:
+      name: Rated input current
+    rated_ac_output_voltage:
+      name: Rated output voltage
+    rated_ac_output_current:
+      name: Rated output current
+    rated_mppt_current_per_string:
+      name: Rated MPPT current
+    rated_battery_voltage:
+      name: Rated battery voltage
+    rated_mppt_tracker_count:
+      name: Rated MPPT tracker count
+    default_feed_ac_high_voltage:
+      name: Default feed AC high voltage
+    default_feed_ac_low_voltage:
+      name: Default feed AC low voltage
+    default_feed_ac_high_frequency:
+      name: Default feed AC high frequency
+    default_feed_ac_low_frequency:
+      name: Default feed AC low frequency
+    default_mppt_high_voltage:
+      name: Default MPPT high voltage
+    default_mppt_low_voltage:
+      name: Default MPPT low voltage
+    default_solar_high_voltage:
+      name: Default solar high voltage
+    default_solar_low_voltage:
+      name: Default solar low voltage
+    default_solar_high_average_voltage:
+      name: Default solar high average voltage
+    default_lcd_sleep_seconds:
+      name: Default LCD sleep
+    default_battery_maximum_charge_current:
+      name: Default battery maximum charge current
+    default_battery_constant_charge_voltage:
+      name: Default battery constant charge voltage
+    default_battery_float_charge_voltage:
+      name: Default battery float charge voltage
+    default_feed_power_wait_seconds:
+      name: Default feed power wait
+    default_battery_under_voltage:
+      name: Default battery under voltage
+    default_battery_under_back_voltage:
+      name: Default battery under back voltage
+    default_battery_weak_voltage_hybrid:
+      name: Default battery weak voltage hybrid
+    default_battery_weak_back_voltage_hybrid:
+      name: Default battery weak back voltage hybrid
+    default_battery_stop_charge_current:
+      name: Default battery stop charge current
+    default_battery_recover_charge_voltage:
+      name: Default battery recover charge voltage
 
 binary_sensor:
   - platform: mpi15k
@@ -152,6 +208,14 @@ text_sensor:
       name: Inverter model
     inverter_model_code:
       name: Inverter model code
+    rated_machine_type:
+      name: Rated machine type
+    rated_topology:
+      name: Rated topology
+    rated_parallel_output:
+      name: Rated parallel output
+    last_flag_response:
+      name: Diagnostic FLAG response
 
 # Raw response text sensors are intentionally omitted here: they can be
 # temporarily enabled when troubleshooting frames; never enable in routine use.

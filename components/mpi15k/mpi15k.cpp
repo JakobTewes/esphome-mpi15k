@@ -60,6 +60,12 @@ const char *command_name(CommandId command) {
     return "DM";
   case CommandId::CMD_GPMP:
     return "GPMP";
+  case CommandId::CMD_PIRI:
+    return "PIRI";
+  case CommandId::CMD_DI:
+    return "DI";
+  case CommandId::CMD_FLAG:
+    return "FLAG";
   case CommandId::CMD_DAT:
     return "DAT";
   case CommandId::CMD_MCHGC:
@@ -157,6 +163,9 @@ CommandGroup command_group(CommandId command) {
   case CommandId::CMD_MD:
   case CommandId::CMD_DM:
   case CommandId::CMD_GPMP:
+  case CommandId::CMD_PIRI:
+  case CommandId::CMD_DI:
+  case CommandId::CMD_FLAG:
     return CommandGroup::CONFIGURATION;
   case CommandId::CMD_ET:
   case CommandId::CMD_ED:
@@ -665,6 +674,11 @@ void Mpi15k::handle_response_(const std::string &frame) {
   case CommandId::CMD_GPMP:
     parsed = this->parse_energy_(command, frame);
     break;
+  case CommandId::CMD_PIRI:
+  case CommandId::CMD_DI:
+  case CommandId::CMD_FLAG:
+    parsed = this->parse_rated_defaults_(command, frame);
+    break;
   case CommandId::CMD_T:
     parsed = this->parse_time_(frame);
     break;
@@ -884,6 +898,27 @@ bool Mpi15k::response_payload_valid_(CommandId command,
   case CommandId::CMD_DM:
     return fields.size() == 1 && fields[0].size() == 3 &&
            unsigned_field(fields[0]);
+  case CommandId::CMD_PIRI:
+    if (fields.size() != 11 && fields.size() != 15)
+      return false;
+    for (const auto &field : fields)
+      if (field.size() > 8 || !unsigned_field(field))
+        return false;
+    return binary_field(fields[9]) && binary_field(fields[10]);
+  case CommandId::CMD_DI:
+    if (fields.size() != 25)
+      return false;
+    for (const auto &field : fields)
+      if (field.size() > 8 || !unsigned_field(field))
+        return false;
+    return true;
+  case CommandId::CMD_FLAG:
+    if (fields.size() != 21)
+      return false;
+    for (const auto &field : fields)
+      if (!binary_field(field))
+        return false;
+    return true;
   case CommandId::CMD_T:
     return fields.size() == 1 && valid_datetime(fields[0]);
   default:
@@ -1283,6 +1318,79 @@ bool Mpi15k::parse_identity_(CommandId command, const std::string &frame) {
   return true;
 }
 
+bool Mpi15k::parse_rated_defaults_(CommandId command,
+                                   const std::string &frame) {
+  if (!this->response_payload_valid_(command, frame))
+    return false;
+  const auto fields = split_payload_(frame);
+  if (command == CommandId::CMD_FLAG) {
+    if (this->last_flag_response_ != nullptr)
+      this->last_flag_response_->publish_state(
+          frame.substr(0, frame.size() - 3));
+    return true;
+  }
+  if (command == CommandId::CMD_PIRI) {
+    sensor::Sensor *const values[] = {
+        this->rated_ac_input_voltage_,  this->rated_ac_input_frequency_,
+        this->rated_ac_input_current_,  this->rated_ac_output_voltage_,
+        this->rated_ac_output_current_, this->rated_mppt_current_per_string_,
+        this->rated_battery_voltage_,   this->rated_mppt_tracker_count_};
+    for (size_t i = 0; i < 8; ++i)
+      publish_number_(values[i], fields[i], i == 7 ? 1.0f : 0.1f);
+    if (this->rated_machine_type_ != nullptr) {
+      const std::string &type = fields[8];
+      this->rated_machine_type_->publish_state(type == "00"   ? "Grid"
+                                               : type == "01" ? "Off-grid"
+                                               : type == "10"
+                                                   ? "Hybrid"
+                                                   : "Unknown " + type);
+    }
+    if (this->rated_topology_ != nullptr)
+      this->rated_topology_->publish_state(fields[9] == "0" ? "Transformerless"
+                                                            : "Transformer");
+    if (this->rated_parallel_output_ != nullptr)
+      this->rated_parallel_output_->publish_state(
+          fields[10] == "0" ? "Disabled" : "Enabled");
+    return true;
+  }
+  if (command != CommandId::CMD_DI)
+    return false;
+  sensor::Sensor *const values[] = {
+      this->default_feed_ac_high_voltage_,
+      this->default_feed_ac_low_voltage_,
+      this->default_feed_ac_high_frequency_,
+      this->default_feed_ac_low_frequency_,
+      this->default_mppt_high_voltage_,
+      this->default_mppt_low_voltage_,
+      this->default_solar_high_voltage_,
+      this->default_solar_low_voltage_,
+      this->default_solar_high_average_voltage_,
+      this->default_lcd_sleep_seconds_,
+      this->default_battery_maximum_charge_current_,
+      this->default_battery_constant_charge_voltage_,
+      this->default_battery_float_charge_voltage_,
+      this->default_feed_power_wait_seconds_,
+      nullptr,
+      nullptr,
+      nullptr,
+      nullptr,
+      this->default_battery_under_voltage_,
+      this->default_battery_under_back_voltage_,
+      this->default_battery_weak_voltage_hybrid_,
+      this->default_battery_weak_back_voltage_hybrid_,
+      this->default_battery_stop_charge_current_,
+      nullptr,
+      this->default_battery_recover_charge_voltage_};
+  for (size_t i = 0; i < 25; ++i) {
+    const float scale = i == 2 || i == 3 ? 0.01f
+                        : i == 9         ? 30.0f
+                        : i == 13        ? 1.0f
+                                         : 0.1f;
+    publish_number_(values[i], fields[i], scale);
+  }
+  return true;
+}
+
 bool Mpi15k::parse_time_(const std::string &frame) {
   if (!this->response_payload_valid_(CommandId::CMD_T, frame))
     return false;
@@ -1335,6 +1443,47 @@ void Mpi15k::invalidate_nonlive_command_(CommandId command) {
       if (flag != nullptr)
         flag->invalidate_state();
     invalidate_text_(this->solar_energy_distribution_priority_);
+  } else if (command == CommandId::CMD_PIRI || command == CommandId::CMD_DI) {
+    sensor::Sensor *const rated[] = {
+        this->rated_ac_input_voltage_,  this->rated_ac_input_frequency_,
+        this->rated_ac_input_current_,  this->rated_ac_output_voltage_,
+        this->rated_ac_output_current_, this->rated_mppt_current_per_string_,
+        this->rated_battery_voltage_,   this->rated_mppt_tracker_count_};
+    sensor::Sensor *const defaults[] = {
+        this->default_feed_ac_high_voltage_,
+        this->default_feed_ac_low_voltage_,
+        this->default_feed_ac_high_frequency_,
+        this->default_feed_ac_low_frequency_,
+        this->default_mppt_high_voltage_,
+        this->default_mppt_low_voltage_,
+        this->default_solar_high_voltage_,
+        this->default_solar_low_voltage_,
+        this->default_solar_high_average_voltage_,
+        this->default_lcd_sleep_seconds_,
+        this->default_battery_maximum_charge_current_,
+        this->default_battery_constant_charge_voltage_,
+        this->default_battery_float_charge_voltage_,
+        this->default_feed_power_wait_seconds_,
+        this->default_battery_under_voltage_,
+        this->default_battery_under_back_voltage_,
+        this->default_battery_weak_voltage_hybrid_,
+        this->default_battery_weak_back_voltage_hybrid_,
+        this->default_battery_stop_charge_current_,
+        this->default_battery_recover_charge_voltage_};
+    if (command == CommandId::CMD_PIRI) {
+      for (auto *value : rated)
+        if (value != nullptr)
+          value->publish_state(NAN);
+      invalidate_text_(this->rated_machine_type_);
+      invalidate_text_(this->rated_topology_);
+      invalidate_text_(this->rated_parallel_output_);
+    } else {
+      for (auto *value : defaults)
+        if (value != nullptr)
+          value->publish_state(NAN);
+    }
+  } else if (command == CommandId::CMD_FLAG) {
+    invalidate_text_(this->last_flag_response_);
   } else if (command == CommandId::CMD_T) {
     invalidate_text_(this->inverter_datetime_);
   } else {

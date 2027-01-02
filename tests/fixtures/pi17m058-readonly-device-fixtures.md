@@ -12,9 +12,9 @@ CRC-16/XMODEM bytes and CR.
 | `VFW2` | `^D018VERFW2:00001.01` | secondary firmware version |
 | `MD` | `^D037003,015000,99,3,3,2300,2300,04,120` | model identity; machine type is `003` |
 | `DM` | `^D006058` | model code |
-| `PIRI` | `^D0552300,500,0434,2300,0434,0187,0480,2,10,0,0,0,0,02,00` | rated information; captured but not exposed yet |
-| `DI` | `^D1232875,1840,5150,4750,8500,3500,9000,3000,2530,02,0600,0560,0540,060,0000,0000,0000,0000,0420,0480,0480,0540,0000,060,0530` | default configuration; captured but not exposed yet |
-| `FLAG` | `^D0441,1,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0` | configuration flags; captured but not exposed yet |
+| `PIRI` | `^D0552300,500,0434,2300,0434,0187,0480,2,10,0,0,0,0,02,00` | rated information; known fields exposed, extensions unassigned |
+| `DI` | `^D1232875,1840,5150,4750,8500,3500,9000,3000,2530,02,0600,0560,0540,060,0000,0000,0000,0000,0420,0480,0480,0540,0000,060,0530` | defaults, not active settings |
+| `FLAG` | `^D0441,1,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0` | optional raw diagnostic only; positions unassigned |
 | `GPMP` | `^D00815000` | maximum feed-in power, W |
 | `EH` | `^D00801573` | previous completed local hour's generated energy, Wh |
 
